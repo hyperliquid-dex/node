@@ -1,0 +1,41 @@
+name: Validate deployment
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run local validation
+        run: |
+          chmod +x scripts/validate.sh entrypoint.sh
+          scripts/validate.sh
+
+      - name: Build pruner image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./pruner
+          push: false
+
+      - name: Test scheduled pruning
+        run: bash scripts/test-pruner-cron.sh
+
+      - name: Build node image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: |
+            CHAIN=Testnet
+          push: false
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config
