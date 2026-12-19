@@ -70,7 +70,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-For Mainnet, set `CHAIN=Mainnet` and replace both binary URLs with the corresponding Mainnet URLs. Mount or create `override_gossip_config.json` before starting a non-validator if a known Mainnet root peer is required.
+For Mainnet, set `CHAIN=Mainnet` and rebuild the image. Mount or create `override_gossip_config.json` before starting a non-validator; see the Mainnet seed-peer section in `README.md`. Validators also require signer configuration and the setup described there.
 
 The pruner also accepts environment variables:
 
@@ -80,11 +80,13 @@ The pruner also accepts environment variables:
 | `PRUNE_EXCLUDES` | `visor_child_stderr` | Comma-separated directory names to exclude. |
 | `PRUNE_DRY_RUN` | `false` | Report matching files without deleting them. |
 
+The pruner runs daily at 03:00 in the container's timezone. Recreate the pruner container after changing these settings so the scheduled job uses the new values.
+
 The Compose stack also supports process and resource limits:
 
 | Variable | Default |
 | --- | --- |
-| `NODE_MEMORY_LIMIT` | `16g` |
+| `NODE_MEMORY_LIMIT` | `128g` |
 | `NODE_CPUS` | `16` |
 | `NODE_PIDS_LIMIT` | `512` |
 | `PRUNER_MEMORY_LIMIT` | `512m` |
@@ -92,10 +94,11 @@ The Compose stack also supports process and resource limits:
 | `PRUNER_PIDS_LIMIT` | `64` |
 
 Container logs use Docker's local log driver with size and file-count limits. The node receives a 60-second graceful shutdown period; the pruner receives 30 seconds.
+The documented hardware recommendation is 128 GB RAM for both roles and 32 CPUs for validators; increase `NODE_CPUS` accordingly when running a validator.
 
 ## Container health checks
 
-The node container is healthy when `/proc/1/cmdline` shows `hl-visor` and the shared data directory exists. The pruner container is healthy when the `cron` process is running.
+The node container is healthy when the `hl-visor` process is running and the shared data directory exists. The pruner container is healthy when the `cron` process is running. These checks do not verify block progress or successful pruning.
 
 Check status with:
 

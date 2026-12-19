@@ -23,4 +23,4 @@ RUN chmod 0644 /etc/cron.d/* && \
 HEALTHCHECK --interval=60s --timeout=5s --start-period=30s --retries=3 \
   CMD pgrep -x cron >/dev/null || exit 1
 
-CMD ["bash", "-c", "crontab /etc/cron.d/prune && /usr/sbin/cron -f -L 15"]
+CMD ["/bin/bash", "/home/hluser/scripts/start.sh"]

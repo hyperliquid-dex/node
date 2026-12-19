@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-bash -n entrypoint.sh scripts/healthcheck.sh pruner/scripts/prune.sh
+bash -n entrypoint.sh scripts/healthcheck.sh pruner/scripts/prune.sh pruner/scripts/start.sh
 git diff --check
 
 tmp=$(mktemp -d)

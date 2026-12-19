@@ -26,6 +26,9 @@ jobs:
           context: ./pruner
           push: false
 
+      - name: Test scheduled pruning
+        run: bash scripts/test-pruner-cron.sh
+
       - name: Build node image
         uses: docker/build-push-action@v6
         with:

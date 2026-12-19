@@ -6,7 +6,7 @@ services:
     init: true
     stop_grace_period: 60s
     pids_limit: ${NODE_PIDS_LIMIT:-512}
-    mem_limit: ${NODE_MEMORY_LIMIT:-16g}
+    mem_limit: ${NODE_MEMORY_LIMIT:-128g}
     cpus: ${NODE_CPUS:-16}
     logging:
       driver: local
