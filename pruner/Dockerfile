@@ -20,4 +20,7 @@ RUN chmod 0644 /etc/cron.d/* && \
     chmod +x /home/$USERNAME/scripts/* && chown -R $USERNAME:$USERNAME /home/$USERNAME/scripts
 
 # Start cron service directly
+HEALTHCHECK --interval=60s --timeout=5s --start-period=30s --retries=3 \
+  CMD pgrep -x cron >/dev/null || exit 1
+
 CMD ["bash", "-c", "crontab /etc/cron.d/prune && /usr/sbin/cron -f -L 15"]

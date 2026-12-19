@@ -3,7 +3,25 @@ name: "hyperliquid"
 services:
   node:
     restart: unless-stopped
-    build: .
+    init: true
+    stop_grace_period: 60s
+    pids_limit: ${NODE_PIDS_LIMIT:-512}
+    mem_limit: ${NODE_MEMORY_LIMIT:-16g}
+    cpus: ${NODE_CPUS:-16}
+    logging:
+      driver: local
+      options:
+        max-size: "100m"
+        max-file: "5"
+    build:
+      context: .
+      args:
+        CHAIN: ${CHAIN:-Testnet}
+    environment:
+      CHAIN: ${CHAIN:-Testnet}
+      NODE_ROLE: ${NODE_ROLE:-non-validator}
+      REPLICA_CMDS_STYLE: ${REPLICA_CMDS_STYLE:-recent-actions}
+      NODE_EXTRA_ARGS: ${NODE_EXTRA_ARGS:-}
     ports:
       - "4000-4010:4000-4010"
     volumes:
@@ -11,7 +29,21 @@ services:
 
   pruner:
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    pids_limit: ${PRUNER_PIDS_LIMIT:-64}
+    mem_limit: ${PRUNER_MEMORY_LIMIT:-512m}
+    cpus: ${PRUNER_CPUS:-1}
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "3"
     build: ./pruner
+    environment:
+      PRUNE_RETENTION_HOURS: ${PRUNE_RETENTION_HOURS:-48}
+      PRUNE_EXCLUDES: ${PRUNE_EXCLUDES:-visor_child_stderr}
+      PRUNE_DRY_RUN: ${PRUNE_DRY_RUN:-false}
     volumes:
       - hl-data:/home/hluser/hl/data
 
